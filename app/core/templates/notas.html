@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}notas de intervencion - NEXO{% endblock %}
+{% block breadcrumb %}notas{% endblock %}
+{% block page_title %}notas de intervencion{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div class="page-intro__text">
+    <p>consulta el diagnostico y la nota tecnica de una intervencion. la informacion se descifra desde SQL Server con <strong>prd_LeerNotas</strong>.</p>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert alert--danger" role="alert">
+    <span class="alert__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+    <div>
+      <strong>no se pudo consultar la nota</strong>
+      <p>{{ error }}</p>
+    </div>
+  </div>
+{% endif %}
+
+<div class="form-layout">
+  <section class="card form-card">
+    <header class="card__head">
+      <div>
+        <h2>consultar intervencion</h2>
+        <p>selecciona una intervencion registrada para ver su comentario tecnico.</p>
+      </div>
+      <span class="badge badge--abierta">
+        <span class="badge__dot" aria-hidden="true"></span>solo lectura
+      </span>
+    </header>
+
+    <form method="get" class="form">
+      <div class="field {% if form.id_intervencion.errors %}has-error{% endif %}">
+        <label for="{{ form.id_intervencion.id_for_label }}">{{ form.id_intervencion.label }}</label>
+        {{ form.id_intervencion }}
+        {% if form.id_intervencion.help_text %}
+          <p class="field__help">{{ form.id_intervencion.help_text }}</p>
+        {% endif %}
+        {% for err in form.id_intervencion.errors %}
+          <p class="field__error">{{ err }}</p>
+        {% endfor %}
+      </div>
+
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+          <span class="btn__label">ver notas</span>
+        </button>
+        <a class="btn btn--ghost" href="{% url 'historial' %}">ir a historial</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <div class="card guide">
+      <p class="eyebrow">trazabilidad</p>
+      <h2>que muestra esta vista</h2>
+      <ol class="steps">
+        <li><span class="steps__num" aria-hidden="true">1</span><span>lista intervenciones registradas en la base de datos.</span></li>
+        <li><span class="steps__num" aria-hidden="true">2</span><span>consulta dbo.prd_LeerNotas para descifrar la informacion.</span></li>
+        <li><span class="steps__num" aria-hidden="true">3</span><span>muestra diagnostico y nota tecnica solo en pantalla.</span></li>
+      </ol>
+      <div class="code-chip">
+        <span>objeto sql</span>
+        <code>dbo.prd_LeerNotas</code>
+      </div>
+    </div>
+  </aside>
+</div>
+
+{% if nota %}
+<section class="card" style="margin-top: 18px;">
+  <header class="card__head">
+    <div>
+      <h2>detalle de la intervencion {{ nota.idintervencion }}</h2>
+      <p>orden {{ nota.idorden|default:"-" }} (folio {{ nota.folio|default:"-" }}) - equipo {{ nota.equipo|default:"-" }}{% if nota.tecnico %} - tecnico {{ nota.tecnico }}{% endif %}</p>
+    </div>
+    <span class="count-pill">{{ nota.fecha|default:"" }}</span>
+  </header>
+
+  <div class="detail-grid" style="display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); padding: 0 20px 20px;">
+    <div class="detail-block" style="border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--surface-2);">
+      <p class="eyebrow" style="margin-bottom:8px;">diagnostico</p>
+      <p style="white-space:pre-wrap; margin:0;">{{ nota.diagnostico|default:"(sin diagnostico)" }}</p>
+    </div>
+    <div class="detail-block" style="border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--surface-2);">
+      <p class="eyebrow" style="margin-bottom:8px;">nota tecnica</p>
+      <p style="white-space:pre-wrap; margin:0;">{{ nota.notatecnica|default:"(sin nota tecnica)" }}</p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="card" style="margin-top: 18px;">
+  <header class="card__head">
+    <div>
+      <h2>intervenciones registradas</h2>
+      <p>listado de referencia para consultar comentarios.</p>
+    </div>
+    <span class="count-pill">{% if opciones|length == 1 %}1 registro{% else %}{{ opciones|length }} registros{% endif %}</span>
+  </header>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">intervencion</th>
+          <th scope="col">orden / folio</th>
+          <th scope="col">equipo</th>
+          <th scope="col">tecnico</th>
+          <th scope="col">fecha</th>
+          <th scope="col">accion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in opciones %}
+          <tr>
+            <td><span class="cell-mono">#{{ r.idintervencion }}</span></td>
+            <td>
+              <span class="cell-title">orden {{ r.idorden }}</span>
+              <span class="cell-sub">folio {{ r.folio }}</span>
+            </td>
+            <td><span class="cell-title">{{ r.equipo }}</span></td>
+            <td>{{ r.tecnico|default:"-" }}</td>
+            <td><span class="cell-date">{{ r.fecha }}</span></td>
+            <td><a class="btn btn--ghost" href="{% url 'ver_notas' %}?id_intervencion={{ r.idintervencion }}">ver notas</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty" {% if opciones %}hidden{% endif %}>
+    <span class="empty__art"><svg class="icon" aria-hidden="true"><use href="#i-clipboard"></use></svg></span>
+    <h3>no hay intervenciones registradas</h3>
+    <p>cuando un tecnico registre una intervencion, podras consultar aqui sus comentarios.</p>
+  </div>
+</section>
+{% endblock %}

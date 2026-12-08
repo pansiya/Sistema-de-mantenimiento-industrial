@@ -1,0 +1,166 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#07172b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b3b75'/%3E%3Cpath d='M20 8a6 6 0 0 0-8 8l-6 6a2 2 0 0 0 3 3l6-6a6 6 0 0 0 8-8l-3.5 3.5-3-3L20 8Z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>iniciar sesion - NEXO</title>
+  <link rel="stylesheet" href="{% static 'core/app.css' %}">
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <symbol id="i-mail" viewBox="0 0 24 24">
+      <rect x="3" y="5" width="18" height="14" rx="2.5"></rect>
+      <path d="m3.5 7 8.5 6 8.5-6"></path>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.5" y="10" width="15" height="10" rx="2.5"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24">
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"></path>
+      <circle cx="12" cy="12" r="3"></circle>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="m3 3 18 18"></path>
+      <path d="M10.6 6.1A9.9 9.9 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3 3.6M6.2 7.9A17.5 17.5 0 0 0 2.5 12S6 18 12 18a9.7 9.7 0 0 0 4.3-1"></path>
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"></path>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="m8 12 2.5 2.5L16 9"></path>
+    </symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24">
+      <path d="M10.3 3.9 2.5 17.5A2 2 0 0 0 4.2 20h15.6a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+      <path d="M12 9v4M12 17h.01"></path>
+    </symbol>
+    <symbol id="i-database" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+      <path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"></path>
+      <path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"></path>
+    </symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24">
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.2 8 7.5 9.5 4.3-1.5 7.5-4.9 7.5-9.5V6L12 3Z"></path>
+      <path d="m9 12 2 2 4-4"></path>
+    </symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24">
+      <path d="M5 12h14M13 6l6 6-6 6"></path>
+    </symbol>
+    <symbol id="i-wrench" viewBox="0 0 24 24">
+      <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5 5a1.4 1.4 0 0 0 2 2l5-5a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3Z"></path>
+    </symbol>
+  </svg>
+
+  <main class="auth">
+    <section class="auth__brand" aria-label="presentacion del sistema">
+      <a class="brand" href="{% url 'login' %}" aria-label="NEXO">
+        <span class="brand__mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5 5a1.4 1.4 0 0 0 2 2l5-5a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3Z"></path>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">NEXO<sup>R</sup></span>
+          <span class="brand__tag">mantenimiento industrial</span>
+        </span>
+      </a>
+
+      <div class="auth__hero">
+        <p class="eyebrow">plataforma de operaciones</p>
+        <h1>mantenimiento industrial, <em>bajo control.</em></h1>
+        <p>un solo lugar para abrir ordenes, asignar tecnicos, consumir repuestos y auditar cada intervencion.</p>
+        <ul class="auth__points">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>ordenes con folio consecutivo y auditoria automatica</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>inventario protegido por transacciones</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>notas tecnicas cifradas con AES-256</li>
+        </ul>
+      </div>
+
+      <div class="auth__foot">
+        <span>SQL Server</span>
+        <span>Django 4.2</span>
+        <span>acceso auditado</span>
+      </div>
+    </section>
+
+    <section class="auth__panel">
+      <div class="auth__box">
+        <div class="auth__mobile-brand">
+          <a class="brand" href="{% url 'login' %}" aria-label="NEXO">
+            <span class="brand__mark">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4l-5 5a1.4 1.4 0 0 0 2 2l5-5a4 4 0 0 0 5.4-5.4l-2.3 2.3-2-2 2.3-2.3Z"></path>
+              </svg>
+            </span>
+            <span class="brand__text">
+              <span class="brand__name">NEXO<sup>R</sup></span>
+              <span class="brand__tag">mantenimiento industrial</span>
+            </span>
+          </a>
+        </div>
+
+        <h2>acceso al sistema</h2>
+        <p>ingresa con tu correo corporativo y tu contrasena.</p>
+
+        {% if error %}
+          <div class="alert alert--danger" role="alert" style="margin-top: 20px; margin-bottom: 0;">
+            <span class="alert__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+            <div>
+              <strong>no se pudo iniciar sesion</strong>
+              <p>{{ error }}</p>
+            </div>
+          </div>
+        {% endif %}
+
+        <form method="post" class="auth__form" data-loading>
+          {% csrf_token %}
+
+          <div class="field {% if form.correo.errors %}has-error{% endif %}">
+            <label for="id_correo">correo corporativo</label>
+            <div class="input-icon">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"></use></svg>
+              {{ form.correo }}
+            </div>
+            {% for e in form.correo.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <div class="field {% if form.password.errors %}has-error{% endif %}">
+            <label for="id_password">contrasena</label>
+            <div class="input-icon">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg>
+              {{ form.password }}
+              <button class="input-action" type="button" data-password-toggle
+                      aria-controls="id_password" aria-pressed="false" aria-label="mostrar contrasena">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"></use></svg>
+              </button>
+            </div>
+            {% for e in form.password.errors %}<p class="field__error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <button class="btn btn--primary auth__submit" type="submit" data-submit>
+            <span class="btn__spinner" aria-hidden="true"></span>
+            <span class="btn__label">ingresar al sistema</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+          </button>
+        </form>
+
+        <div class="auth__demo">
+          <p class="auth__demo-label">cuentas de demostracion</p>
+          <div class="demo-accounts">
+            <button class="demo-account" type="button" data-fill-email="cmendoza@empresa.com" title="cmendoza@empresa.com">administrador</button>
+            <button class="demo-account" type="button" data-fill-email="supervisor@empresa.com" title="supervisor@empresa.com">supervisor</button>
+            <button class="demo-account" type="button" data-fill-email="juan@empresa.com" title="juan@empresa.com">tecnico - juan</button>
+            <button class="demo-account" type="button" data-fill-email="dante@empresa.com" title="dante@empresa.com">tecnico - dante</button>
+          </div>
+          <p class="auth__legal">selecciona una cuenta para completar el correo. despues ingresa la contrasena correspondiente.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{% static 'core/app.js' %}"></script>
+</body>
+</html>

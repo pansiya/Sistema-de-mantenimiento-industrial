@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}tablero - NEXO{% endblock %}
+{% block breadcrumb %}tablero{% endblock %}
+{% block page_title %}{% if user.id_rol == 3 %}mis ordenes{% else %}tablero de ordenes{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div class="page-intro__text">
+    {% if user.id_rol == 3 %}
+      <p>consulta unicamente las ordenes que tienes asignadas. el filtro se aplica dentro de SQL Server con tu identidad de tecnico.</p>
+    {% else %}
+      <p>supervisa el ciclo completo de mantenimiento: apertura, asignacion, ejecucion y cierre de cada orden.</p>
+    {% endif %}
+  </div>
+  <div class="page-intro__actions">
+    {% if user.id_rol == 3 %}
+      <a class="btn btn--primary" href="{% url 'registrar' %}">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clipboard"></use></svg>
+        registrar intervencion
+      </a>
+    {% else %}
+      <a class="btn btn--ghost" href="{% url 'asignar' %}">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-user-check"></use></svg>
+        asignar tecnico
+      </a>
+      <a class="btn btn--primary" href="{% url 'abrir_orden' %}">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+        abrir orden
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<section class="kpis" aria-label="resumen de ordenes">
+  <article class="kpi">
+    <div class="kpi__meta">
+      <span class="kpi__label">ordenes totales</span>
+      <span class="kpi__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-layers"></use></svg></span>
+    </div>
+    <p class="kpi__value">{{ resumen.total }}</p>
+    <p class="kpi__hint">registradas en el sistema</p>
+  </article>
+  <article class="kpi">
+    <div class="kpi__meta">
+      <span class="kpi__label">abiertas</span>
+      <span class="kpi__icon kpi__icon--red"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-inbox"></use></svg></span>
+    </div>
+    <p class="kpi__value">{{ resumen.abiertas }}</p>
+    <p class="kpi__hint">pendientes de asignacion</p>
+  </article>
+  <article class="kpi">
+    <div class="kpi__meta">
+      <span class="kpi__label">asignadas</span>
+      <span class="kpi__icon kpi__icon--amber"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg></span>
+    </div>
+    <p class="kpi__value">{{ resumen.asignadas }}</p>
+    <p class="kpi__hint">en ejecucion por un tecnico</p>
+  </article>
+  <article class="kpi">
+    <div class="kpi__meta">
+      <span class="kpi__label">cerradas</span>
+      <span class="kpi__icon kpi__icon--green"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg></span>
+    </div>
+    <p class="kpi__value">{{ resumen.cerradas }}</p>
+    <p class="kpi__hint">con intervencion documentada</p>
+  </article>
+</section>
+
+<section class="card">
+  <header class="card__head">
+    <div>
+      <h2>{% if user.id_rol == 3 %}ordenes asignadas{% else %}listado de ordenes{% endif %}</h2>
+      <p>datos leidos directamente desde SQL Server.</p>
+    </div>
+    <span class="count-pill">
+      {% if ordenes|length == 1 %}1 orden{% else %}{{ ordenes|length }} ordenes{% endif %}
+    </span>
+  </header>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+      <input type="search" class="search__input" id="orden-search"
+             placeholder="buscar por folio, equipo o tecnico..."
+             autocomplete="off" data-filter-table="ordenes-table" aria-label="buscar orden">
+    </div>
+    <div class="filters" role="group" aria-label="filtrar por estado">
+      <button type="button" class="filter is-active" data-filter-status="todas" aria-pressed="true">todas</button>
+      <button type="button" class="filter" data-filter-status="abierta" aria-pressed="false">abiertas</button>
+      <button type="button" class="filter" data-filter-status="asignada" aria-pressed="false">asignadas</button>
+      <button type="button" class="filter" data-filter-status="cerrada" aria-pressed="false">cerradas</button>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table" id="ordenes-table">
+      <thead>
+        <tr>
+          <th scope="col">folio</th>
+          <th scope="col">equipo</th>
+          <th scope="col">tecnico</th>
+          <th scope="col">estado</th>
+          <th scope="col">prioridad</th>
+          <th scope="col">apertura</th>
+          <th scope="col">cierre</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in ordenes %}
+          <tr data-status="{{ o.estado_clave }}" data-search="{{ o.folio }} {{ o.equipo|default:'' }} {{ o.tecnico|default:'' }} {{ o.estado }} {{ o.prioridad_texto }}">
+            <td><span class="cell-mono">{{ o.folio }}</span></td>
+            <td><span class="cell-title">{{ o.equipo|default:"-" }}</span></td>
+            <td>
+              {% if o.tecnico %}
+                <span class="cell-person">
+                  <span class="avatar" aria-hidden="true">{{ o.tecnico|slice:":1"|upper }}</span>
+                  {{ o.tecnico }}
+                </span>
+              {% else %}
+                <span class="cell-muted">sin asignar</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge badge--{{ o.estado_clave|default:'default' }}">
+                <span class="badge__dot" aria-hidden="true"></span>
+                {{ o.estado }}
+              </span>
+            </td>
+            <td>
+              <span class="prio prio--{{ o.prioridad_clave|default:'default' }}">
+                <span class="prio__dot" aria-hidden="true"></span>
+                {{ o.prioridad_texto }}
+              </span>
+            </td>
+            <td><span class="cell-date">{{ o.apertura|date:"d/m/Y H:i" }}</span></td>
+            <td><span class="cell-date">{{ o.cierre|date:"d/m/Y H:i"|default:"-" }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <p id="ordenes-count">
+      {% if ordenes|length == 1 %}mostrando 1 orden{% else %}mostrando {{ ordenes|length }} ordenes{% endif %}
+    </p>
+  </div>
+
+  <div class="empty" id="ordenes-empty" {% if ordenes %}hidden{% endif %}>
+    <span class="empty__art"><svg class="icon" aria-hidden="true"><use href="#i-inbox"></use></svg></span>
+    <h3>{% if user.id_rol == 3 %}no tienes ordenes asignadas{% else %}no hay ordenes registradas{% endif %}</h3>
+    <p>{% if user.id_rol == 3 %}cuando un supervisor te asigne una orden aparecera aqui.{% else %}crea la primera orden para comenzar a registrar el trabajo de mantenimiento.{% endif %}</p>
+    {% if user.id_rol != 3 %}
+      <a class="btn btn--primary" href="{% url 'abrir_orden' %}">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-plus"></use></svg>
+        abrir orden
+      </a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

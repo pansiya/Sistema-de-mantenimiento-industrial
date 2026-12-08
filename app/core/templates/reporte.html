@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}reporte por area - NEXO{% endblock %}
+{% block breadcrumb %}reporte{% endblock %}
+{% block page_title %}cierres por area y mes{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div class="page-intro__text">
+    <p>volumen de ordenes cerradas por area y mes. el reporte se construye con <strong>PIVOT</strong>: los meses quedan en filas y las areas en columnas.</p>
+  </div>
+</div>
+
+<section class="card">
+  <header class="card__head">
+    <div>
+      <h2>actividad de mantenimiento</h2>
+      <p>solo se consideran ordenes en estado cerrada con fecha de cierre registrada.</p>
+    </div>
+    <span class="count-pill">
+      {% if filas|length == 1 %}1 mes{% else %}{{ filas|length }} meses{% endif %}
+    </span>
+  </header>
+
+  <div class="table-wrap">
+    <table class="table table--report" data-report>
+      <thead>
+        <tr>
+          {% for clave in filas.0.keys %}
+            <th scope="col">
+              {% if clave == 'mes' %}mes
+              {% elif clave == 'mantenimiento industrial' %}mantenimiento industrial
+              {% elif clave == 'control de calidad' %}control de calidad
+              {% else %}{{ clave|title }}{% endif %}
+            </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for fila in filas %}
+          <tr>
+            {% for valor in fila.values %}
+              <td {% if forloop.first %}class="cell-mono"{% endif %}>
+                {% if forloop.first %}{{ valor }}{% else %}<span class="report-num">{{ valor }}</span>{% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <p>periodos reportados: {{ filas|length }}</p>
+  </div>
+
+  <div class="empty" {% if filas %}hidden{% endif %}>
+    <span class="empty__art"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></span>
+    <h3>sin datos para mostrar</h3>
+    <p>el reporte se genera cuando existen ordenes cerradas con fecha de cierre registrada.</p>
+  </div>
+</section>
+{% endblock %}

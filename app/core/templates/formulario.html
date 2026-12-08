@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% block title %}{{ titulo }} - NEXO{% endblock %}
+{% block breadcrumb %}operacion{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div class="page-intro__text">
+    {% if titulo == 'Abrir orden' %}
+      <p>registra una nueva solicitud de mantenimiento. el folio se genera automaticamente y el equipo cambia a estado en falla.</p>
+    {% elif titulo == 'Asignar tecnico' %}
+      <p>vincula una orden abierta con un tecnico activo. a partir de ese momento la orden queda en ejecucion.</p>
+    {% else %}
+      <p>documenta el trabajo realizado, consume los repuestos utilizados y cierra la orden en una sola transaccion.</p>
+    {% endif %}
+  </div>
+  <div class="page-intro__actions">
+    <a class="btn btn--ghost" href="{% url 'dashboard' %}">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"></use></svg>
+      volver al tablero
+    </a>
+  </div>
+</div>
+
+{% if error %}
+  <div class="alert alert--danger" role="alert">
+    <span class="alert__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+    <div>
+      <strong>no se pudo completar la operacion</strong>
+      <p>{{ error }}</p>
+    </div>
+  </div>
+{% endif %}
+
+<div class="form-layout">
+  <section class="card form-card">
+    <header class="card__head">
+      <div>
+        <h2>datos de la operacion</h2>
+        <p>los campos marcados con * son obligatorios.</p>
+      </div>
+      <span class="badge {% if titulo == 'Registrar intervencion y cerrar orden' %}badge--cerrada{% elif titulo == 'Asignar tecnico' %}badge--asignada{% else %}badge--abierta{% endif %}">
+        <span class="badge__dot" aria-hidden="true"></span>
+        {% if titulo == 'Registrar intervencion y cerrar orden' %}cierre{% elif titulo == 'Asignar tecnico' %}asignacion{% else %}nueva orden{% endif %}
+      </span>
+    </header>
+
+    <form method="post" class="form" data-loading>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert--danger" role="alert">
+          <span class="alert__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+          <div>
+            {% for err in form.non_field_errors %}<p>{{ err }}</p>{% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+        <div class="field {% if field.errors %}has-error{% endif %} {% if field.field.widget.input_type == 'textarea' %}field--full{% endif %}">
+          <label for="{{ field.id_for_label }}">
+            {{ field.label }}
+            {% if field.field.required %}<span class="field__req" aria-label="obligatorio">*</span>{% endif %}
+          </label>
+          {{ field }}
+          {% if field.help_text %}
+            <p class="field__help">{{ field.help_text }}</p>
+          {% endif %}
+          {% for err in field.errors %}
+            <p class="field__error">{{ err }}</p>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit" data-submit>
+          <span class="btn__spinner" aria-hidden="true"></span>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+          <span class="btn__label">guardar</span>
+        </button>
+        <a class="btn btn--ghost" href="{% url 'dashboard' %}">cancelar</a>
+      </div>
+    </form>
+  </section>
+
+  <aside class="form-aside">
+    <div class="card guide">
+      <p class="eyebrow">respaldo en base de datos</p>
+      <h2>que ocurre al guardar</h2>
+      <ol class="steps">
+        {% for paso in meta.pasos %}
+          <li>
+            <span class="steps__num" aria-hidden="true">{{ forloop.counter }}</span>
+            <span>{{ paso }}</span>
+          </li>
+        {% endfor %}
+      </ol>
+      <div class="code-chip">
+        <span>objeto sql</span>
+        <code>{{ meta.objeto }}</code>
+      </div>
+      <p class="guide__note">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-database"></use></svg>
+        <span>{{ meta.nota }}</span>
+      </p>
+    </div>
+
+    <div class="card guide guide--soft">
+      <div class="guide__row">
+        <span class="guide__icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+        <div>
+          <h3>operacion protegida</h3>
+          <p>la validacion final se ejecuta en SQL Server. si una regla no se cumple, el cambio se revierte.</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>
+{% endblock %}

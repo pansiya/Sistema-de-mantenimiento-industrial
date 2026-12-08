@@ -1,0 +1,6 @@
+LOCALHOST PUERTO 8000
+
+   supervisor@empresa.com  | Supervisor123 | Supervisor    | (ninguno)
+   cmendoza@empresa.com    | Admin123      | Administrador | (ninguno)
+   juan@empresa.com        | Tecnico123    | Tecnico       | Juan Antonio (IdTecnico 1)
+   dante@empresa.com       | Tecnico123    | Tecnico       | Dante Said   (IdTecnico 2)

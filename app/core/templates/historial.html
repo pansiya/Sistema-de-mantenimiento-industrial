@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}historial de equipos - NEXO{% endblock %}
+{% block breadcrumb %}historial{% endblock %}
+{% block page_title %}historial de equipos{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <div class="page-intro__text">
+    <p>consulta las ordenes por equipo y detecta los activos con mas fallas. el ranking se calcula con <strong>DENSE_RANK()</strong> directamente en SQL Server.</p>
+  </div>
+</div>
+
+<section class="card">
+  <header class="card__head">
+    <div>
+      <h2>ordenes por equipo</h2>
+      <p>filtra por un equipo especifico o revisa el historico completo.</p>
+    </div>
+    <span class="count-pill">
+      {% if filas|length == 1 %}1 registro{% else %}{{ filas|length }} registros{% endif %}
+    </span>
+  </header>
+
+  <div class="toolbar" style="padding-bottom: 18px;">
+    <form method="get" class="filterbar">
+      <div class="field">
+        <label for="id_equipo_filtro">equipo</label>
+        <select name="id_equipo" id="id_equipo_filtro">
+          <option value="">todos los equipos</option>
+          {% for e in equipos %}
+            <option value="{{ e.idequipo }}"
+              {% if id_equipo == e.idequipo|stringformat:"s" %}selected{% endif %}>
+              {{ e.codigo }} (id {{ e.idequipo }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filterbar__actions">
+        <button class="btn btn--primary" type="submit">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg>
+          consultar
+        </button>
+        {% if id_equipo %}
+          <a class="btn btn--ghost" href="{% url 'historial' %}">limpiar filtro</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col">equipo</th>
+          <th scope="col">area</th>
+          <th scope="col">folio</th>
+          <th scope="col">apertura</th>
+          <th scope="col">estado</th>
+          <th scope="col">prioridad</th>
+          <th scope="col">fallas</th>
+          <th scope="col">ranking</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in filas %}
+          <tr>
+            <td><span class="cell-title">{{ h.codigo }}</span></td>
+            <td>{{ h.area }}</td>
+            <td><span class="cell-mono">{{ h.folio }}</span></td>
+            <td><span class="cell-date">{{ h.apertura|date:"d/m/Y H:i" }}</span></td>
+            <td>
+              <span class="badge {% if h.estado == 'Cerrada' %}badge--cerrada{% elif h.estado == 'Asignada' %}badge--asignada{% else %}badge--abierta{% endif %}">
+                <span class="badge__dot" aria-hidden="true"></span>
+                {{ h.estado }}
+              </span>
+            </td>
+            <td>
+              <span class="prio {% if h.prioridadtexto == 'Alta' %}prio--alta{% elif h.prioridadtexto == 'Media' %}prio--media{% else %}prio--baja{% endif %}">
+                <span class="prio__dot" aria-hidden="true"></span>
+                {{ h.prioridadtexto }}
+              </span>
+            </td>
+            <td><span class="cell-mono">{{ h.total }}</span></td>
+            <td>
+              <span class="rank {% if h.rankfallas == 1 %}rank--top{% endif %}">
+                #{{ h.rankfallas }}
+              </span>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-foot">
+    <p>
+      {% if id_equipo %}filtrando por equipo id {{ id_equipo }} - {% endif %}
+      {% if filas|length == 1 %}1 registro{% else %}{{ filas|length }} registros{% endif %}
+    </p>
+  </div>
+
+  <div class="empty" {% if filas %}hidden{% endif %}>
+    <span class="empty__art"><svg class="icon" aria-hidden="true"><use href="#i-history"></use></svg></span>
+    <h3>sin historial disponible</h3>
+    <p>{% if id_equipo %}no se encontraron registros para el equipo seleccionado.{% else %}el historial se genera a medida que se registran y atienden ordenes.{% endif %}</p>
+    {% if id_equipo %}
+      <a class="btn btn--ghost" href="{% url 'historial' %}">ver todos los equipos</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
